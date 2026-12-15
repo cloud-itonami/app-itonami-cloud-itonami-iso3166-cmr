@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-cmr
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.cmrmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-cmr")
+  (:iri-base "https://itonami.cloud/ns/cmr-market-entry-compliance#")
+
+  (class :cmr-market-entry-compliance/RccmRegistration
+    (:extends [:kotoba/Resource])
+    (:implements [:cmr-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cmr-market-entry-compliance/entityId)
+    (:required [:cmr-market-entry-compliance/entityId :cmr-market-entry-compliance/rccmNumber :cmr-market-entry-compliance/legalForm :cmr-market-entry-compliance/registrationDate :cmr-market-entry-compliance/isActive :cmr-market-entry-compliance/capitalAmount :cmr-market-entry-compliance/governorId])
+    (:invariant "Every RccmRegistration must have exactly one linked TaxpayerIdentity with a matching entityId; a registration without a valid NIU is flagged")
+    (:meaning "Invariant enforcer"))
+
+  (class :cmr-market-entry-compliance/TaxpayerIdentity
+    (:extends [:kotoba/Resource])
+    (:implements [:cmr-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cmr-market-entry-compliance/entityId)
+    (:required [:cmr-market-entry-compliance/entityId :cmr-market-entry-compliance/niuNumber :cmr-market-entry-compliance/taxRegime :cmr-market-entry-compliance/issuedDate :cmr-market-entry-compliance/complianceStatus])
+    (:invariant "ProcurementPhase records linked to a ProcurementOperation must form a contiguous sequence ordered by sequenceOrder with no gaps; skipping a")
+    (:meaning "Lifecycle validator"))
+
+  (class :cmr-market-entry-compliance/ProcurementPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:cmr-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cmr-market-entry-compliance/phaseId)
+    (:required [:cmr-market-entry-compliance/phaseId :cmr-market-entry-compliance/phaseCode :cmr-market-entry-compliance/phaseDescription :cmr-market-entry-compliance/sequenceOrder :cmr-market-entry-compliance/isMandatory :cmr-market-entry-compliance/startedAt :cmr-market-entry-compliance/operationId])
+    (:invariant "A StatuteProvision with isDirectlyApplicable=true must have a lastVerifiedAt timestamp within the current calendar year; stale provenance tr")
+    (:meaning "Provenance checker"))
+
+  (class :cmr-market-entry-compliance/ProcurementOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:cmr-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cmr-market-entry-compliance/operationId)
+    (:required [:cmr-market-entry-compliance/operationId :cmr-market-entry-compliance/operationTitle :cmr-market-entry-compliance/estimatedValue :cmr-market-entry-compliance/contractType :cmr-market-entry-compliance/awardedEntityId :cmr-market-entry-compliance/governorId])
+    (:invariant "A ComplianceGovernor with enforcementScope='registration' may only traverse RccmRegistration and TaxpayerIdentity links; procurement or stat")
+    (:meaning "Scope router"))
+
+  (class :cmr-market-entry-compliance/StatuteProvision
+    (:extends [:kotoba/Resource])
+    (:implements [:cmr-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cmr-market-entry-compliance/provisionId)
+    (:required [:cmr-market-entry-compliance/provisionId :cmr-market-entry-compliance/sourceInstrument :cmr-market-entry-compliance/articleNumber :cmr-market-entry-compliance/provisionText :cmr-market-entry-compliance/isDirectlyApplicable :cmr-market-entry-compliance/lastVerifiedAt :cmr-market-entry-compliance/operationId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A single legal provision from the general-law catalog (OHADA AUSCGIE, Code du Travail, investment codes) applicable to market-entry compliance."))
+
+  (class :cmr-market-entry-compliance/ComplianceGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:cmr-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :cmr-market-entry-compliance/governorId)
+    (:required [:cmr-market-entry-compliance/governorId :cmr-market-entry-compliance/governorName :cmr-market-entry-compliance/enforcementScope :cmr-market-entry-compliance/lastRunAt :cmr-market-entry-compliance/isOperational :cmr-market-entry-compliance/violationCount])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The governance actor responsible for enforcing market-entry compliance rules, validating RCCM/NIU consistency, and tracking ARMP procurement phase transitions."))
+
+  (relation :cmr-market-entry-compliance/rccmRegistrationHasTaxpayerIdentity
+    (:from :cmr-market-entry-compliance/RccmRegistration)
+    (:to :cmr-market-entry-compliance/TaxpayerIdentity)
+    (:foreign-key :cmr-market-entry-compliance/entityId))
+
+  (relation :cmr-market-entry-compliance/procurementOperationHasPhase
+    (:from :cmr-market-entry-compliance/ProcurementOperation)
+    (:to :cmr-market-entry-compliance/ProcurementPhase)
+    (:foreign-key :cmr-market-entry-compliance/operationId))
+
+  (relation :cmr-market-entry-compliance/procurementOperationReferencesStatute
+    (:from :cmr-market-entry-compliance/ProcurementOperation)
+    (:to :cmr-market-entry-compliance/StatuteProvision)
+    (:foreign-key :cmr-market-entry-compliance/operationId))
+
+  (relation :cmr-market-entry-compliance/complianceGovernorOverseesProcurement
+    (:from :cmr-market-entry-compliance/ComplianceGovernor)
+    (:to :cmr-market-entry-compliance/ProcurementOperation)
+    (:foreign-key :cmr-market-entry-compliance/governorId))
+
+  (relation :cmr-market-entry-compliance/complianceGovernorValidatesRegistration
+    (:from :cmr-market-entry-compliance/ComplianceGovernor)
+    (:to :cmr-market-entry-compliance/RccmRegistration)
+    (:foreign-key :cmr-market-entry-compliance/governorId))
+
+  (action :cmr-market-entry-compliance/register-rccm-entry
+    (:target :cmr-market-entry-compliance/RccmRegistration)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create or update an RCCM business registration record, validating the legal form against OHADA AUSCGIE requirements."))
+
+  (action :cmr-market-entry-compliance/verify-taxpayer-identity
+    (:target :cmr-market-entry-compliance/TaxpayerIdentity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Validate a NIU against DGI records and update the compliance status field."))
+
+  (action :cmr-market-entry-compliance/advance-procurement-phase
+    (:target :cmr-market-entry-compliance/ProcurementPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transition a procurement operation to its next phase, enforcing the mandatory sequence defined by the Code des marchés publics."))
+
+  (action :cmr-market-entry-compliance/flag-statute-provision-verified
+    (:target :cmr-market-entry-compliance/StatuteProvision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a statute provision as provenance-verified, updating the lastVerifiedAt timestamp and confirming source availability."))
+
+  (action :cmr-market-entry-compliance/run-compliance-governor-cycle
+    (:target :cmr-market-entry-compliance/ComplianceGovernor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute a full governor enforcement cycle, checking RCCM/NIU consistency and procurement phase integrity across all linked entities."))
+
+)
