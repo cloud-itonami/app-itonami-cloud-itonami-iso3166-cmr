@@ -8,11 +8,23 @@ import type {
 } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 
-export namespace flagStatuteProvisionVerified {
+export namespace confirmTaxonomyScheme {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    articleNumber: {
-      displayName: 'ArticleNumber';
+    canonicalParentScheme: {
+      displayName: 'CanonicalParentScheme';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    codebookDigest: {
+      displayName: 'CodebookDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -41,38 +53,32 @@ export namespace flagStatuteProvisionVerified {
       nullable: false;
       type: 'string';
     };
-    isDirectlyApplicable: {
-      displayName: 'IsDirectlyApplicable';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    lastVerifiedAt: {
-      displayName: 'LastVerifiedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    operationId: {
-      displayName: 'OperationId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    provisionId: {
-      displayName: 'ProvisionId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revisionLabel: {
+      displayName: 'RevisionLabel';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    schemeCode: {
+      displayName: 'SchemeCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    provisionText: {
-      displayName: 'ProvisionText';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    sourceInstrument: {
-      displayName: 'SourceInstrument';
+    schemeEntryId: {
+      displayName: 'SchemeEntryId';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,10 +98,14 @@ export namespace flagStatuteProvisionVerified {
   };
 
   /**
-   * Mark a statute provision as provenance-verified, updating the lastVerifiedAt timestamp and confirming source availability.
+   * Confirm ISO3166-CMR scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
    */
   export interface Params {
-    readonly articleNumber: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalParentScheme: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly codebookDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,17 +115,15 @@ export namespace flagStatuteProvisionVerified {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDirectlyApplicable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly lastVerifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly operationId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly revisionLabel?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly provisionId: ActionParam.PrimitiveType<'string'>;
+    readonly schemeCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly provisionText: ActionParam.PrimitiveType<'string'>;
-
-    readonly sourceInstrument: ActionParam.PrimitiveType<'string'>;
+    readonly schemeEntryId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,69 +133,70 @@ export namespace flagStatuteProvisionVerified {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a statute provision as provenance-verified, updating the lastVerifiedAt timestamp and confirming source availability.
+     * Confirm ISO3166-CMR scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
      */
     applyAction<OP extends ApplyActionOptions>(
-      args: flagStatuteProvisionVerified.Params,
+      args: confirmTaxonomyScheme.Params,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
 
     batchApplyAction<OP extends ApplyBatchActionOptions>(
-      args: ReadonlyArray<flagStatuteProvisionVerified.Params>,
+      args: ReadonlyArray<confirmTaxonomyScheme.Params>,
       options?: OP,
     ): Promise<ActionReturnTypeForOptions<OP>>;
   }
 }
 
 /**
- * Mark a statute provision as provenance-verified, updating the lastVerifiedAt timestamp and confirming source availability.
+ * Confirm ISO3166-CMR scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} articleNumber
+ * @param {ActionParam.PrimitiveType<"string">} canonicalParentScheme
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} codebookDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isDirectlyApplicable]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastVerifiedAt]
- * @param {ActionParam.PrimitiveType<"string">} [operationId]
- * @param {ActionParam.PrimitiveType<"string">} provisionId
- * @param {ActionParam.PrimitiveType<"string">} provisionText
- * @param {ActionParam.PrimitiveType<"string">} sourceInstrument
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [revisionLabel]
+ * @param {ActionParam.PrimitiveType<"string">} schemeCode
+ * @param {ActionParam.PrimitiveType<"string">} schemeEntryId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
-export interface flagStatuteProvisionVerified extends ActionDefinition<flagStatuteProvisionVerified.Signatures> {
+export interface confirmTaxonomyScheme extends ActionDefinition<confirmTaxonomyScheme.Signatures> {
   __DefinitionMetadata?: {
-    apiName: 'flagStatuteProvisionVerified';
-    description: 'Mark a statute provision as provenance-verified, updating the lastVerifiedAt timestamp and confirming source availability.';
-    displayName: 'Flag Statute Provision Verified';
+    apiName: 'confirmTaxonomyScheme';
+    description: 'Confirm ISO3166-CMR scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.';
+    displayName: 'Confirm Taxonomy Scheme';
     modifiedEntities: {
-      StatuteProvision: {
+      Iso3166CmrSchemeEntry: {
         created: true;
         modified: false;
       };
     };
-    parameters: flagStatuteProvisionVerified.ParamsDefinition;
-    rid: 'ri.action.flag-statute-provision-verified';
+    parameters: confirmTaxonomyScheme.ParamsDefinition;
+    rid: 'ri.action.confirm-taxonomy-scheme';
     status: 'ACTIVE';
     type: 'action';
-    unsanitizedApiName: 'flag-statute-provision-verified';
+    unsanitizedApiName: 'confirm-taxonomy-scheme';
 
-    signatures: flagStatuteProvisionVerified.Signatures;
+    signatures: confirmTaxonomyScheme.Signatures;
   };
-  apiName: 'flagStatuteProvisionVerified';
+  apiName: 'confirmTaxonomyScheme';
   type: 'action';
-  unsanitizedApiName: 'flag-statute-provision-verified';
+  unsanitizedApiName: 'confirm-taxonomy-scheme';
   osdkMetadata: typeof $osdkMetadata;
 }
 
-export const flagStatuteProvisionVerified: flagStatuteProvisionVerified = {
-  apiName: 'flagStatuteProvisionVerified',
+export const confirmTaxonomyScheme: confirmTaxonomyScheme = {
+  apiName: 'confirmTaxonomyScheme',
   type: 'action',
-  unsanitizedApiName: 'flag-statute-provision-verified',
+  unsanitizedApiName: 'confirm-taxonomy-scheme',
   osdkMetadata: $osdkMetadata,
 };
