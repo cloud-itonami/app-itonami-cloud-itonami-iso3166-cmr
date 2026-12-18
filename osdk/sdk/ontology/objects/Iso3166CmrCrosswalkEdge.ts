@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TaxpayerIdentity } from './TaxpayerIdentity.js';
-import type { ComplianceGovernor } from './ComplianceGovernor.js';
+import type { Iso3166CmrConceptNode } from './Iso3166CmrConceptNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,34 +15,40 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace RccmRegistration {
+export namespace Iso3166CmrCrosswalkEdge {
   export type PropertyKeys =
-    | 'capitalAmount'
+    | 'canonicalTargetId'
+    | 'conceptNodeId'
     | 'createdAt'
+    | 'crosswalkEdgeId'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'governorId'
-    | 'isActive'
-    | 'legalForm'
-    | 'rccmNumber'
-    | 'registrationDate'
+    | 'mappingRelation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'targetConceptCode'
+    | 'targetSchemeCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly governors: $SingleLinkAccessor<ComplianceGovernor>;
-    readonly taxpayerIdentity: TaxpayerIdentity.ObjectSet;
+    readonly sourceConcept: $SingleLinkAccessor<Iso3166CmrConceptNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CapitalAmount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly capitalAmount: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ConceptNodeId'
+     */
+    readonly conceptNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,15 +58,15 @@ export namespace RccmRegistration {
     /**
      *   property status: active
      *
-     *   display name: 'EgressPermitted'
+     *   display name: 'CrosswalkEdgeId'
      */
-    readonly egressPermitted: $PropType['boolean'] | undefined;
+    readonly crosswalkEdgeId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
+     *   display name: 'EgressPermitted'
      */
-    readonly entityId: $PropType['string'];
+    readonly egressPermitted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -77,33 +82,33 @@ export namespace RccmRegistration {
     /**
      *   property status: active
      *
-     *   display name: 'GovernorId'
+     *   display name: 'MappingRelation'
      */
-    readonly governorId: $PropType['string'] | undefined;
+    readonly mappingRelation: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LegalForm'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly legalForm: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RccmNumber'
+     *   display name: 'TargetConceptCode'
      */
-    readonly rccmNumber: $PropType['string'] | undefined;
+    readonly targetConceptCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RegistrationDate'
+     *   display name: 'TargetSchemeCode'
      */
-    readonly registrationDate: $PropType['timestamp'] | undefined;
+    readonly targetSchemeCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -119,35 +124,35 @@ export namespace RccmRegistration {
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<RccmRegistration, RccmRegistration.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166CmrCrosswalkEdge, Iso3166CmrCrosswalkEdge.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RccmRegistration.Props = keyof RccmRegistration.Props,
-  > = $Osdk.Instance<RccmRegistration, OPTIONS, K>;
+    K extends keyof Iso3166CmrCrosswalkEdge.Props = keyof Iso3166CmrCrosswalkEdge.Props,
+  > = $Osdk.Instance<Iso3166CmrCrosswalkEdge, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof RccmRegistration.Props = keyof RccmRegistration.Props,
+    K extends keyof Iso3166CmrCrosswalkEdge.Props = keyof Iso3166CmrCrosswalkEdge.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface RccmRegistration extends $ObjectTypeDefinition {
+export interface Iso3166CmrCrosswalkEdge extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'RccmRegistration';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166CmrCrosswalkEdge';
+  primaryKeyApiName: 'crosswalkEdgeId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: RccmRegistration.ObjectSet;
-    props: RccmRegistration.Props;
-    linksType: RccmRegistration.Links;
-    strictProps: RccmRegistration.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'RccmRegistration';
-    description: 'A commercial and company registry (Registre du Commerce et du Crédit Mobilier) entry issued by MINMIDT for a business entity operating in Cameroon.';
-    displayName: 'RCCM Business Registration';
+    objectSet: Iso3166CmrCrosswalkEdge.ObjectSet;
+    props: Iso3166CmrCrosswalkEdge.Props;
+    linksType: Iso3166CmrCrosswalkEdge.Links;
+    strictProps: Iso3166CmrCrosswalkEdge.StrictProps;
+    requiredProps: 'crosswalkEdgeId';
+    apiName: 'Iso3166CmrCrosswalkEdge';
+    description: 'Deterministic typed crosswalk link connecting ISO3166-CMR concepts to external registries.';
+    displayName: 'ISO3166-CMR Crosswalk Edge';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,25 +160,30 @@ export interface RccmRegistration extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      governors: $ObjectMetadata.Link<ComplianceGovernor, false>;
-      taxpayerIdentity: $ObjectMetadata.Link<TaxpayerIdentity, true>;
+      sourceConcept: $ObjectMetadata.Link<Iso3166CmrConceptNode, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'crosswalkEdgeId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CapitalAmount'
+       *   display name: 'CanonicalTargetId'
        */
-      capitalAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ConceptNodeId'
+       */
+      conceptNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,15 +193,15 @@ export interface RccmRegistration extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EgressPermitted'
+       *   display name: 'CrosswalkEdgeId'
        */
-      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      crosswalkEdgeId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
+       *   display name: 'EgressPermitted'
        */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,33 +217,33 @@ export interface RccmRegistration extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GovernorId'
+       *   display name: 'MappingRelation'
        */
-      governorId: $PropertyDef<'string', 'nullable', 'single'>;
+      mappingRelation: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LegalForm'
+       *   display name: 'RepositoryAnchorId'
        */
-      legalForm: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RccmNumber'
+       *   display name: 'TargetConceptCode'
        */
-      rccmNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      targetConceptCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistrationDate'
+       *   display name: 'TargetSchemeCode'
        */
-      registrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      targetSchemeCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -247,21 +257,21 @@ export interface RccmRegistration extends $ObjectTypeDefinition {
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
     };
-    rid: 'ri.RccmRegistration';
+    rid: 'ri.Iso3166CmrCrosswalkEdge';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'crosswalkEdgeId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const RccmRegistration = {
+export const Iso3166CmrCrosswalkEdge = {
   type: 'object',
-  apiName: 'RccmRegistration',
+  apiName: 'Iso3166CmrCrosswalkEdge',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'crosswalkEdgeId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.RccmRegistration',
+    rid: 'ri.Iso3166CmrCrosswalkEdge',
   },
-} satisfies RccmRegistration & { internalDoNotUseMetadata: { rid: string } } as RccmRegistration;
+} satisfies Iso3166CmrCrosswalkEdge & { internalDoNotUseMetadata: { rid: string } } as Iso3166CmrCrosswalkEdge;
